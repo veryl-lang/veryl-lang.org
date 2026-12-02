@@ -216,8 +216,8 @@ variable, and `0` keeps everything.
 
 ## JSON output of `veryl check` {{ pr(id="3732") }}
 
-`veryl check --json` prints the diagnostics as JSON, with the code, severity,
-message, location and documentation link of each one.
+`veryl check --format json` prints the diagnostics as JSON, with the code,
+severity, message, location and documentation link of each one.
 It is useful for AI coding agents and other tools.
 
 ## `--agent` option of `veryl new` and `veryl init` {{ pr(id="3733") }}

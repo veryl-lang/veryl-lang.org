@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head prefix="og: http://ogp.me/ns#">
+    <meta charset="UTF-8">
+    <title>Announcing Veryl 0.23.0 | Veryl</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <link rel="icon" type="image/png" href="/logo.png">
+    
+    <style>
+    :root {
+        /* Primary theme color (Veryl brand green, kept) */
+        --primary-color: #2baa59;
+        /* Primary theme text color */
+        --primary-text-color: #24262a;
+        --primary-text-color-over: #000;
+        /* Primary theme link color */
+        --primary-link-color: #d46e13;
+        /* Secondary color: the background body color */
+        --secondary-color: #fcfaf6;
+        --secondary-text-color: #303030;
+        /* Highlight text color of table of content */
+        --toc-highlight-text-color: #d46e13;
+        --toc-background-color: white;
+
+        --shadow-color: #e4e7ec;
+        --border-color: #e4e7ec;
+        --muted-text-color: #5f6b7a;
+        --accent-color: #0ea5a5;
+
+        /* On-primary text color for buttons/nav sitting on --primary-color */
+        --on-primary-color: #ffffff;
+
+        /* Font used for headers (h1 & h2) */
+        --header-font-family: "Fira Sans", sans-serif;
+        /* Font used for text */
+        --text-font-family: "Fira Sans", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --primary-color: #1e2621;
+            --primary-text-color: #e6e8eb;
+            --primary-text-color-over: #FFF;
+            --primary-link-color: #5fd28a;
+            --secondary-color: #161a17;
+            --secondary-text-color: #f2f2f2;
+            --toc-highlight-text-color: #5fd28a;
+            --toc-background-color: #232824;
+
+            --shadow-color: #0d0f0e;
+            --border-color: #2a2f34;
+            --muted-text-color: #9aa3ad;
+            --accent-color: #22d3ce;
+
+            --on-primary-color: #f2f2f2;
+
+            --header-font-family: "Fira Sans", sans-serif;
+            --text-font-family: "Fira Sans", sans-serif;
+        }
+    }
+
+    /* ---- Typography ---- */
+    main .content h1,
+    main .content h2,
+    main .content h3 {
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        color: var(--primary-text-color);
+    }
+
+    main .content h2 {
+        font-weight: 700;
+        margin-top: 2.8rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    main .content h3 {
+        font-weight: 600;
+        margin-top: 2rem;
+    }
+
+    main .content p,
+    main .content li {
+        line-height: 1.7;
+    }
+
+    /* ---- Code blocks ---- */
+    main .content pre {
+        border-radius: 6px;
+        border-left: 3px solid var(--primary-color);
+        box-shadow: 0 1px 2px var(--shadow-color);
+        padding: 1rem 1.2rem;
+        overflow-x: auto;
+    }
+
+    main .content pre code,
+    main .content code {
+        font-family: "JetBrains Mono", "Fira Code", "Fira Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+        font-size: 0.92em;
+    }
+
+    main .content :not(pre) > code {
+        background: var(--toc-background-color);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 0.1em 0.35em;
+    }
+
+    /* ---- Header shadow ---- */
+    header {
+        box-shadow: 0 1px 3px var(--shadow-color);
+    }
+
+    /* ---- Hero tagline: keep each phrase intact, balance line lengths ---- */
+    .hero-tagline {
+        text-wrap: balance;
+        max-width: 60ch;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-tagline .phrase {
+        white-space: nowrap;
+    }
+
+    /* ---- Hero CTA buttons ---- */
+    .hero-cta {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 1.5rem;
+    }
+
+    .hero-cta .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.7rem 1.4rem;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 16px;
+        text-decoration: none;
+        transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+        border: 2px solid transparent;
+        line-height: 1.2;
+    }
+
+    .hero-cta .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px var(--shadow-color);
+    }
+
+    .hero-cta .btn-primary {
+        background: #2baa59;
+        color: #ffffff;
+        border-color: #2baa59;
+    }
+
+    .hero-cta .btn-primary:hover {
+        background: #249a4f;
+        border-color: #249a4f;
+    }
+
+    .hero-cta .btn-secondary {
+        background: transparent;
+        color: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    .hero-cta .btn-secondary:hover {
+        background: var(--accent-color);
+        color: #ffffff;
+    }
+
+    .hero-github {
+        margin-top: 1.2rem;
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    /* ---- SystemVerilog vs Veryl comparison table ---- */
+    /* Stacks vertically while the TOC sidebar is still visible.
+       juice theme: main has 100px horizontal padding, .toc is ~240px,
+       so at viewport < 1200px the content area is < ~760px and two code
+       columns no longer fit side-by-side without clipping. */
+    .sv-compare {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        table-layout: fixed;
+    }
+
+    .sv-compare th {
+        text-align: left;
+        font-weight: 700;
+        padding: 0.4rem 0.6rem;
+        border-bottom: 2px solid var(--accent-color);
+        color: var(--primary-text-color);
+        width: 50%;
+    }
+
+    .sv-compare td {
+        vertical-align: top;
+        padding: 0.5rem 0.6rem;
+        width: 50%;
+    }
+
+    .sv-compare td > pre {
+        margin: 0;
+    }
+
+    @media screen and (max-width: 1200px) {
+        /* Interleave DOM order (th, th, td, td) into visual order
+           (SV header, SV code, Veryl header, Veryl code) via flex order. */
+        .sv-compare {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .sv-compare thead,
+        .sv-compare tbody,
+        .sv-compare tr {
+            display: contents;
+        }
+        .sv-compare th,
+        .sv-compare td {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .sv-compare th {
+            margin-top: 0.8rem;
+            padding: 0.4rem 0;
+        }
+        .sv-compare td {
+            padding: 0.2rem 0 0.6rem;
+        }
+        .sv-compare tr:first-child > :first-child { order: 1; }
+        .sv-compare tr:last-child  > :first-child { order: 2; }
+        .sv-compare tr:first-child > :last-child  { order: 3; }
+        .sv-compare tr:last-child  > :last-child  { order: 4; }
+    }
+</style>
+
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/normalize.css">
+    <link rel="stylesheet" href="https://veryl-lang.org/juice.css">
+    <!-- Juice references /normalize.css, which doesn't work, so we reference ./normalics.css here -->
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NXW2P6CCF3"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-NXW2P6CCF3');
+    </script>
+    <!-- Cloudflare Web Analytics (cookieless, GDPR-compliant) -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon='{"token": "9a6e16a10083416fbafbabf6f917fd9e"}'></script>
+    
+
+
+  
+
+<meta name="description" content="The Veryl team has published a new release of Veryl, 0.23.0. Veryl is a new hardware description language as an alternate to SystemVerilog. If you have a previo…" />
+<link rel="canonical" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/" />
+
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-02T00:00:00+00:00" />
+
+<meta property="og:url" content="https://veryl-lang.org/blog/announcing-veryl-0-23-0/" />
+<meta property="og:title" content="Announcing Veryl 0.23.0 | Veryl" />
+<meta property="og:description" content="The Veryl team has published a new release of Veryl, 0.23.0. Veryl is a new hardware description language as an alternate to SystemVerilog. If you have a previo…" />
+<meta property="og:image" content="https://veryl-lang.org/ogp/announcing-veryl-0-23-0.png" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:domain" content="veryl-lang.org" />
+<meta name="twitter:title" content="Announcing Veryl 0.23.0 | Veryl" />
+<meta name="twitter:description" content="The Veryl team has published a new release of Veryl, 0.23.0. Veryl is a new hardware description language as an alternate to SystemVerilog. If you have a previo…" />
+<meta name="twitter:image" content="https://veryl-lang.org/ogp/announcing-veryl-0-23-0.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Announcing Veryl 0.23.0",
+  "datePublished": "2026-12-02T00:00:00+00:00",
+  "dateModified": "2026-12-02T00:00:00+00:00",
+  "url": "https://veryl-lang.org/blog/announcing-veryl-0-23-0/",
+  "image": "https://veryl-lang.org/ogp/announcing-veryl-0-23-0.png",
+  "author": {
+    "@type": "Organization",
+    "name": "Veryl team",
+    "url": "https://github.com/veryl-lang/veryl"
+  },
+  "publisher": {
+    "@id": "https://veryl-lang.org/#organization",
+    "@type": "Organization",
+    "name": "Veryl",
+    "url": "https://veryl-lang.org/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://veryl-lang.org/logo.png"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://veryl-lang.org/blog/announcing-veryl-0-23-0/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://veryl-lang.org/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Blog",
+      "item": "https://veryl-lang.org/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Announcing Veryl 0.23.0",
+      "item": "https://veryl-lang.org/blog/announcing-veryl-0-23-0/"
+    }
+  ]
+}
+</script>
+
+</head>
+
+<body>
+    
+<header class="box-shadow">
+    
+
+<a href="https://veryl-lang.org/">
+    <div class="logo">
+        <img src="https://veryl-lang.org/logo.png" alt="logo">
+        
+    </div>
+</a>
+
+<nav>
+    
+    
+    
+    <a class="nav-item subtitle-text" href="https://veryl-lang.org/install/">Install</a>
+    
+    
+    
+    
+    <a class="nav-item subtitle-text" href="https://veryl-lang.org/docs/">Docs</a>
+    
+    
+    
+    
+    <a class="nav-item subtitle-text" href="https://veryl-lang.org/statistics/">Statistics</a>
+    
+    
+    
+    
+    <a class="nav-item subtitle-text" href="https://veryl-lang.org/sponsors/">Sponsors</a>
+    
+    
+    
+    
+    <a class="nav-item subtitle-text" href="https://veryl-lang.org/blog/">Blog</a>
+    
+    
+        
+        <a class="nav-item subtitle-text" href="https://registry.veryl-lang.org/">Registry</a>
+        
+        <a class="nav-item subtitle-text" href="https://doc.veryl-lang.org/playground">Playground</a>
+        
+    
+    
+        
+        <a class="nav-item subtitle-text" href="https://github.com/veryl-lang/veryl"><img src="https://veryl-lang.org/github-mark-white.png" alt="icon" height="20"></a>
+        
+        <a class="nav-item subtitle-text" href="https://discord.gg/MJZr9NufTT"><img src="https://veryl-lang.org/Discord-Symbol-White.png" alt="icon" height="20"></a>
+        
+    
+</nav>
+
+</header>
+
+
+    <main>
+        
+
+
+
+
+<div class="toc">
+    <div class="toc-sticky">
+        
+        <div class="toc-item">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#breaking-changes">Breaking Changes</a>
+        </div>
+        
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#clock-domains-are-inferred-only-for-unannotated-variables"><small>- Clock domains are inferred only for unannotated variables </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#assigning-a-non-enum-value-to-an-enum-is-an-error"><small>- Assigning a non-enum value to an enum is an error </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#struct-members-with-clock-reset-must-be-the-same-kind"><small>- Struct members with clock&#x2F;reset must be the same kind </small></a>
+        </div>
+        
+        
+        
+        <div class="toc-item">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#new-tool-features">New Tool Features</a>
+        </div>
+        
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#runtime-arguments-of-veryl-test"><small>- Runtime arguments of veryl test </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#free-running-clock-in-native-tests"><small>- Free running clock in native tests </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#signal-and-modport-references-for-component-methods"><small>- Signal and modport references for component methods  </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#exporting-packages-and-interfaces-to-rust"><small>- Exporting packages and interfaces to Rust </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#sharing-compiled-code-across-instances"><small>- Sharing compiled code across instances </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#bounded-aot-c-cache"><small>- Bounded AOT-C cache </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#json-output-of-veryl-check"><small>- JSON output of veryl check </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#agent-option-of-veryl-new-and-veryl-init"><small>- --agent option of veryl new and veryl init </small></a>
+        </div>
+        
+        
+        
+        <div class="toc-item">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#new-standard-library">New Standard Library</a>
+        </div>
+        
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#arbiter"><small>- Arbiter </small></a>
+        </div>
+        
+        <div class="toc-item-child">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#leading-zero-counter-function"><small>- Leading zero counter function </small></a>
+        </div>
+        
+        
+        
+        <div class="toc-item">
+            <a class="subtext" href="https://veryl-lang.org/blog/announcing-veryl-0-23-0/#other-changes">Other Changes</a>
+        </div>
+        
+        
+    </div>
+</div>
+
+
+
+        <div class="content text">
+            
+<h1 class="heading-text">Announcing Veryl 0.23.0</h1>
+<p class="blog-post-date subtext">2026-12-02</p>
+<p>The Veryl team has published a new release of Veryl, 0.23.0.
+Veryl is a new hardware description language as an alternate to SystemVerilog.</p>
+<p>If you have a previous version of Veryl installed via <code>verylup</code>, you can get the latest version with:</p>
+<pre style="background-color:#393939;color:#dedede;"><code><span>$ verylup update
+</span></code></pre>
+<p>If you don't have it already, you can get <code>verylup</code> from <a href="https://github.com/veryl-lang/verylup/releases/latest">release page</a>.</p>
+<h1 id="breaking-changes">Breaking Changes</h1>
+<h2 id="clock-domains-are-inferred-only-for-unannotated-variables">Clock domains are inferred only for unannotated variables <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3798">#3798</a>
+</h2>
+<p>The rules of clock domain inference are changed as below.</p>
+<table><thead><tr><th>Declaration</th><th>Domain</th></tr></thead><tbody>
+<tr><td><code>'a</code></td><td>Named domain <code>'a</code></td></tr>
+<tr><td><code>'_</code></td><td>Default domain, never inferred</td></tr>
+<tr><td>Port without annotation</td><td>Default domain, never inferred</td></tr>
+<tr><td><code>var</code> / <code>let</code> / <code>inst</code> without annotation</td><td>Inferred from assignments, or the default domain if nothing infers it</td></tr>
+</tbody></table>
+<p>Before this change, a port without annotation was inferred inside the module,
+while the parent still saw it in the default domain, so the crossing was not
+reported.
+Now an output port driven from a named domain must carry that annotation.</p>
+<pre data-lang="veryl" style="background-color:#393939;color:#dedede;" class="language-veryl "><code class="language-veryl" data-lang="veryl"><span style="color:#fed6af;">module </span><span>ModuleA (
+</span><span>    i_clk: </span><span style="color:#fffb9d;">input</span><span>  &#39;a </span><span style="color:#fffb9d;">clock</span><span>,
+</span><span>    i_d  : </span><span style="color:#fffb9d;">input</span><span>  &#39;a </span><span style="color:#fffb9d;">logic</span><span>,
+</span><span>    o_d  : </span><span style="color:#fffb9d;">output</span><span> &#39;a </span><span style="color:#fffb9d;">logic</span><span>, </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> annotation is required
+</span><span>) {
+</span><span>    </span><span style="color:#fed6af;">assign </span><span>o_d = i_d;
+</span><span>}
+</span></code></pre>
+<p>A signal annotated with <code>'_</code> and assigned from another domain is also a CDC error
+now.
+Remove the annotation to keep it inferred, or annotate the source domain.</p>
+<h2 id="assigning-a-non-enum-value-to-an-enum-is-an-error">Assigning a non-enum value to an enum is an error <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3784">#3784</a>
+</h2>
+<p>Like SystemVerilog, an enum variable is strongly typed.
+Assigning a non-enum value or a value of another enum type without an explicit
+cast is now reported as <code>mismatch_type</code>.
+Reading an enum into an integral type is still allowed.</p>
+<pre data-lang="veryl" style="background-color:#393939;color:#dedede;" class="language-veryl "><code class="language-veryl" data-lang="veryl"><span style="color:#fed6af;">package </span><span>PackageA {
+</span><span>    </span><span style="color:#fed6af;">enum </span><span>EnumA: </span><span style="color:#fffb9d;">logic</span><span>&lt;2&gt; {
+</span><span>        A,
+</span><span>        B,
+</span><span>    }
+</span><span>}
+</span><span>
+</span><span style="color:#fed6af;">module </span><span>ModuleB (
+</span><span>    i_a: </span><span style="color:#fffb9d;">input  logic</span><span>&lt;2&gt;       ,
+</span><span>    o_b: </span><span style="color:#fffb9d;">output </span><span>PackageA::EnumA,
+</span><span>    o_c: </span><span style="color:#fffb9d;">output </span><span>PackageA::EnumA,
+</span><span>) {
+</span><span>    </span><span style="color:#fed6af;">assign </span><span>o_b = i_a;                    </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> error: mismatch_type
+</span><span>    </span><span style="color:#fed6af;">assign </span><span>o_c = i_a </span><span style="color:#fed6af;">as </span><span>PackageA::EnumA; </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> OK
+</span><span>}
+</span></code></pre>
+<h2 id="struct-members-with-clock-reset-must-be-the-same-kind">Struct members with clock/reset must be the same kind <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3695">#3695</a>
+</h2>
+<p>A struct having a clock or reset member, including nested structs, must have all
+its members of the same kind.
+Mixing clock/reset and other types (e.g. <code>clock</code> and <code>logic</code>), or different kinds
+(e.g. <code>clock</code> and <code>reset</code>), is reported as the new <code>mixed_clock_reset_struct_member</code>
+error.</p>
+<p>With this restriction, a bit select or a part select of such a struct keeps the
+clock/reset kind, so it can be connected to a clock/reset port without
+<code>implicit_clock_conversion</code>.</p>
+<pre data-lang="veryl" style="background-color:#393939;color:#dedede;" class="language-veryl "><code class="language-veryl" data-lang="veryl"><span style="color:#fed6af;">struct </span><span>S {
+</span><span>    a: </span><span style="color:#fffb9d;">clock</span><span>,
+</span><span>    b: </span><span style="color:#fffb9d;">clock</span><span>,
+</span><span>}
+</span><span>
+</span><span style="color:#fed6af;">var </span><span>s: S;
+</span><span style="color:#fed6af;">inst </span><span>u: Sub (i_clk: s[1]); </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> OK: `s[1]` is a clock
+</span></code></pre>
+<h1 id="new-tool-features">New Tool Features</h1>
+<h2 id="runtime-arguments-of-veryl-test">Runtime arguments of <code>veryl test</code> <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3717">#3717</a>
+</h2>
+<p><code>veryl test</code> takes <code>--runtime-arg</code>, so a test can choose values when it runs.
+<code>NAME</code> gives a flag and <code>NAME=VALUE</code> gives a value.</p>
+<pre style="background-color:#393939;color:#dedede;"><code><span>$ veryl test --runtime-arg VERBOSE --runtime-arg ROUNDS=4 --runtime-arg TESTNAME=random_test
+</span></code></pre>
+<p>A test module reads them through <code>$tb::runtime_args</code>.</p>
+<pre data-lang="veryl" style="background-color:#393939;color:#dedede;" class="language-veryl "><code class="language-veryl" data-lang="veryl"><span style="color:#fed6af;">var </span><span>args: $tb::runtime_args;
+</span><span>
+</span><span style="color:#fed6af;">initial</span><span> {
+</span><span>    </span><span style="color:#fed6af;">if </span><span>args.exists(</span><span style="color:#d68686;">&quot;VERBOSE&quot;</span><span>) == 1 { ... }
+</span><span>    rounds    = args.get_int(</span><span style="color:#d68686;">&quot;ROUNDS&quot;</span><span>, 2);
+</span><span>    test_name = args.get_string(</span><span style="color:#d68686;">&quot;TESTNAME&quot;</span><span>, </span><span style="color:#d68686;">&quot;basic_test&quot;</span><span>);
+</span><span>}
+</span></code></pre>
+<p>They are also passed to verification components, and to SystemVerilog simulators
+as plusargs.</p>
+<h2 id="free-running-clock-in-native-tests">Free running clock in native tests <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3719">#3719</a>
+</h2>
+<p><code>$tb::clock_gen</code> advanced only while a process waited on it with <code>clk.next(N)</code>.
+So when the end of a test was decided by a verification component, the test had
+to wait an arbitrary number of cycles fixed in advance.</p>
+<p>The new <code>clk.start()</code> returns at once and keeps the clock running until the test
+ends by <code>$finish()</code>, a component's <code>finish</code> request, or a failure.
+<code>clk.start(N)</code> fails the test when the clock exceeds N cycles.</p>
+<pre data-lang="veryl" style="background-color:#393939;color:#dedede;" class="language-veryl "><code class="language-veryl" data-lang="veryl"><span style="color:#fed6af;">initial</span><span> {
+</span><span>    tb.start(</span><span style="color:#d68686;">&quot;RegTest&quot;</span><span>);
+</span><span>    clk.start();    </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> returns at once, and the clock keeps running
+</span><span>    rst.assert();
+</span><span>}                   </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> the clock does not stop here
+</span></code></pre>
+<h2 id="signal-and-modport-references-for-component-methods">Signal and modport references for component methods <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3701">#3701</a>
+ <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3767">#3767</a>
+</h2>
+<p>A method of a <a href="https://veryl-lang.org/blog/verification-components/">verification component</a>
+can take a reference to a clock, a reset, a signal or a modport.
+The component uses the reference like a connected port, so a testbench can choose
+at run time which signals a component watches or drives.</p>
+<pre data-lang="veryl" style="background-color:#393939;color:#dedede;" class="language-veryl "><code class="language-veryl" data-lang="veryl"><span style="color:#fed6af;">initial</span><span> {
+</span><span>    c.watch(clk);     </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> clock: fires `on_clock`
+</span><span>    c.reset_by(rst);  </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> reset: fires `on_reset`
+</span><span>    c.probe(dut.x);   </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> input: reads a variable, also inside the design
+</span><span>    c.drive(y);       </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> output: the component drives `y`
+</span><span>    c.attach(bus.tb); </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> modport of any interface
+</span><span>}
+</span></code></pre>
+<h2 id="exporting-packages-and-interfaces-to-rust">Exporting packages and interfaces to Rust <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3772">#3772</a>
+</h2>
+<p>A package or an interface marked <code>#[export]</code> can be used as Rust types in
+verification components.
+Constants, type aliases, enums, packed structs and modports are exported, and
+the crates using them are listed in <code>[[exports]]</code> of <code>Veryl.toml</code>.</p>
+<pre data-lang="veryl" style="background-color:#393939;color:#dedede;" class="language-veryl "><code class="language-veryl" data-lang="veryl"><span>#[export]
+</span><span style="color:#fed6af;">package </span><span>bus_pkg {
+</span><span>    </span><span style="color:#fed6af;">enum </span><span>Mode: </span><span style="color:#fffb9d;">logic</span><span>&lt;2&gt; {
+</span><span>        Idle = 1,
+</span><span>        Busy = 2,
+</span><span>    }
+</span><span>    </span><span style="color:#fed6af;">struct </span><span>BusConfig {
+</span><span>        mode: Mode    ,
+</span><span>        regs: </span><span style="color:#fffb9d;">logic</span><span>&lt;8&gt;,
+</span><span>    }
+</span><span>}
+</span><span>
+</span><span>#[export]
+</span><span style="color:#fed6af;">interface </span><span>bus_if {
+</span><span>    </span><span style="color:#fed6af;">var </span><span>valid: </span><span style="color:#fffb9d;">logic</span><span>;
+</span><span>    </span><span style="color:#fed6af;">var </span><span>ready: </span><span style="color:#fffb9d;">logic</span><span>;
+</span><span>    </span><span style="color:#fed6af;">modport </span><span>master {
+</span><span>        valid: </span><span style="color:#fffb9d;">output</span><span>,
+</span><span>        ready: </span><span style="color:#fffb9d;">input</span><span> ,
+</span><span>    }
+</span><span>}
+</span></code></pre>
+<pre data-lang="rust" style="background-color:#393939;color:#dedede;" class="language-rust "><code class="language-rust" data-lang="rust"><span>veryl_component::import</span><span style="color:#ececec;">!</span><span>(bus_pkg);
+</span><span>veryl_component::import</span><span style="color:#ececec;">!</span><span>(bus_if, </span><span style="color:#fed6af;">use</span><span>(bus_pkg </span><span style="color:#ececec;">= </span><span style="color:#fed6af;">crate</span><span>::bus_pkg));
+</span><span>
+</span><span style="color:#fffb9d;">let mut</span><span> bus </span><span style="color:#ececec;">= </span><span>bus_if::Master::bind(</span><span style="color:#ececec;">&amp;</span><span>modport_ref)</span><span style="color:#ececec;">?</span><span>;
+</span><span>bus.</span><span style="color:#fffd87;">load</span><span>(ctx)</span><span style="color:#ececec;">?</span><span>;
+</span><span>bus.valid </span><span style="color:#ececec;">= </span><span style="font-weight:bold;color:#d6d6ae;">true</span><span>;
+</span><span>bus.</span><span style="color:#fffd87;">store</span><span>(ctx);
+</span></code></pre>
+<h2 id="sharing-compiled-code-across-instances">Sharing compiled code across instances <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3761">#3761</a>
+</h2>
+<p>Modules listed in <code>shared_modules</code> of the <code>[test]</code> section share one schedule and
+one compiled code across their instances in the native simulator.
+This reduces the build time of a design that instantiates a large module many
+times, such as a multi-core SoC.
+The boundary between the instances and their parent costs some run time.</p>
+<pre data-lang="toml" style="background-color:#393939;color:#dedede;" class="language-toml "><code class="language-toml" data-lang="toml"><span>[test]
+</span><span style="color:#d6d7af;">shared_modules </span><span>= [</span><span style="color:#d6d6d680;">&quot;</span><span style="color:#d68686;">core</span><span style="color:#d6d6d680;">&quot;</span><span>]
+</span></code></pre>
+<h2 id="bounded-aot-c-cache">Bounded AOT-C cache <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3763">#3763</a>
+</h2>
+<p>The cache of compiled simulation code no longer keeps the generated C sources,
+and entries left unused for a week are removed.
+The retention can be changed by the <code>VERYL_AOT_C_RETAIN_DAYS</code> environment
+variable, and <code>0</code> keeps everything.</p>
+<h2 id="json-output-of-veryl-check">JSON output of <code>veryl check</code> <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3732">#3732</a>
+</h2>
+<p><code>veryl check --format json</code> prints the diagnostics as JSON, with the code,
+severity, message, location and documentation link of each one.
+It is useful for AI coding agents and other tools.</p>
+<h2 id="agent-option-of-veryl-new-and-veryl-init"><code>--agent</code> option of <code>veryl new</code> and <code>veryl init</code> <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3733">#3733</a>
+</h2>
+<p><code>veryl new --agent</code> and <code>veryl init --agent</code> create <code>AGENTS.md</code>, a guide for AI
+coding agents that describes the project layout and the development loop of
+Veryl.</p>
+<h1 id="new-standard-library">New Standard Library</h1>
+<h2 id="arbiter">Arbiter <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3743">#3743</a>
+</h2>
+<p><code>$std::arbiter</code> grants one of the requests by round robin or fixed priority.
+It supports onehot or binary grant, keeping the grant until it is released,
+per-request priority, and weighted round robin.
+<code>$std::round_robin_arbiter</code> and <code>$std::fixed_priority_arbiter</code> can also be used
+directly.</p>
+<h2 id="leading-zero-counter-function">Leading zero counter function <a style="font-size: 0.8em" href="https:&#x2F;&#x2F;github.com&#x2F;veryl-lang&#x2F;veryl/pull/3667">#3667</a>
+</h2>
+<p><code>$std::lzc</code> is a function that counts the consecutive zero bits from the MSB or
+the LSB.
+The MSB of the result is set when all bits are zero, and the remaining bits hold
+the count.</p>
+<pre data-lang="veryl" style="background-color:#393939;color:#dedede;" class="language-veryl "><code class="language-veryl" data-lang="veryl"><span style="color:#fed6af;">assign </span><span>o_result = $std::lzc::&lt;8&gt;(i_d, </span><span style="color:#fed6af;">true</span><span>); </span><span style="color:#a0cfa1;">//</span><span style="color:#87ae86;"> count from the MSB
+</span></code></pre>
+<h1 id="other-changes">Other Changes</h1>
+<p>Check out everything that changed in <a href="https://github.com/veryl-lang/veryl/releases/tag/v0.23.0">Release v0.23.0</a>.</p>
+
+
+        </div>
+
+        
+        
+    </main>
+
+    
+<footer class="site-footer">
+    <div class="site-footer-inner">
+        <div class="site-footer-col">
+            <div class="site-footer-heading">Project</div>
+            <a href="https://github.com/veryl-lang/veryl">GitHub</a>
+            <a href="https://registry.veryl-lang.org/">Registry</a>
+            <a href="https://veryl-lang.org/sponsors/">Sponsors</a>
+        </div>
+        <div class="site-footer-col">
+            <div class="site-footer-heading">Documentation</div>
+            <a href="https://doc.veryl-lang.org/book/">Book</a>
+            <a href="https://doc.veryl-lang.org/playground">Playground</a>
+        </div>
+        <div class="site-footer-col">
+            <div class="site-footer-heading">Community</div>
+            <a href="https://discord.gg/MJZr9NufTT">Discord</a>
+            <a href="https://veryl-lang.org/blog/">Blog</a>
+        </div>
+    </div>
+    <div class="site-footer-bottom subtext">
+        Veryl is dual-licensed under MIT or Apache-2.0. © 2022–2026 Veryl contributors.
+    </div>
+</footer>
+<style>
+    .site-footer {
+        margin-top: 4rem;
+        padding: 3rem 2rem 2rem;
+        border-top: 1px solid var(--border-color);
+        background-color: var(--toc-background-color);
+    }
+    .site-footer-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2rem;
+    }
+    .site-footer-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+    .site-footer-heading {
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: var(--primary-text-color);
+    }
+    .site-footer a {
+        color: var(--secondary-text-color);
+        text-decoration: none;
+        font-size: 0.95rem;
+    }
+    .site-footer a:hover {
+        color: var(--primary-link-color);
+    }
+    .site-footer-bottom {
+        max-width: 1100px;
+        margin: 2rem auto 0;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+    @media screen and (max-width: 640px) {
+        .site-footer-inner {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+    }
+</style>
+
+
+</body>
+<script>
+    const scrollHandler = entries => {
+        // Find the first entry which intersecting and ratio > 0.9 to highlight.
+        let entry = entries.find(entry => {
+            return entry.isIntersecting && entry.intersectionRatio > 0.9;
+        });
+        if (!entry) return;
+
+        document.querySelectorAll(".toc a").forEach((item) => {
+            item.classList.remove("active");
+        });
+
+        // let url = new URL(`#${entry.target.id}`);
+        let link = document.querySelector(`.toc a[href$="${decodeURIComponent(`#${entry.target.id}`)}"]`)
+        if (link) {
+            link.classList.add("active");
+            link.scrollIntoView({ behavior: "auto", block: "nearest" });
+        }
+    };
+    // Set -100px root margin to improve highlight experience.
+    const observer = new IntersectionObserver(scrollHandler, { threshold: 1 });
+    let items = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    items.forEach(item => observer.observe(item));
+</script>
+
+</html>
